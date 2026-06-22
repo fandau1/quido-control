@@ -24,11 +24,14 @@ class DeviceController
     {
         $data = $request->validate([
             'name' => 'required',
+            'namespace' => 'required|alpha_dash|unique:devices,namespace',
             'ip' => 'required|unique:devices,ip',
             'type' => 'nullable',
             'serial' => 'nullable',
             'firmware' => 'nullable',
         ]);
+
+        $data['type'] = $data['type'] ?? 'quido';
         $device = Device::create($data);
 
         $this->syncDeviceIOs($device, $device->ip);
@@ -45,11 +48,14 @@ class DeviceController
     {
         $data = $request->validate([
             'name' => 'required',
+            'namespace' => 'required|alpha_dash|unique:devices,namespace,' . $device->id,
             'ip' => 'required|unique:devices,ip,' . $device->id,
             'type' => 'nullable',
             'serial' => 'nullable',
             'firmware' => 'nullable',
         ]);
+
+        $data['type'] = $data['type'] ?? 'quido';
         $device->update($data);
 
         $this->syncDeviceIOs($device, $device->ip);

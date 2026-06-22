@@ -1,17 +1,16 @@
 <?php
 
-use App\Http\Controllers\QuidoController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DeviceController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Gateway\QuidoController;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/fresh.xml', [QuidoController::class, 'fresh']);
 
 Route::middleware(['auth', IsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function() { return redirect()->route('admin.devices.index'); })->name('index');
@@ -38,3 +37,11 @@ Route::post('/logout', function() {
     request()->session()->regenerateToken();
     return redirect('/');
 })->name('logout');
+
+/*
+ * Quido devices api middleware
+ */
+
+Route::get('/device/{device:namespace}/fresh.xml', [QuidoController::class, 'fresh']);
+Route::get('/device/{device:namespace}/is.xml', [QuidoController::class, 'heartbeat']);
+Route::get('/device/{device:namespace}/set.xml', [QuidoController::class, 'set']);

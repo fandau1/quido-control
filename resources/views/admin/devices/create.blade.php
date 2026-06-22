@@ -9,12 +9,18 @@
         <input type="text" name="name" class="form-control" required>
     </div>
     <div class="mb-3">
+        <label>Namespace (URL prefix)</label>
+        <input type="text" name="namespace" class="form-control" pattern="[a-zA-Z0-9\-_]+" title="Only alphanumeric characters, dashes, and underscores are allowed" required>
+    </div>
+    <div class="mb-3">
         <label>IP Address</label>
         <input type="text" name="ip" class="form-control" required>
     </div>
     <div class="mb-3">
         <label>Type</label>
-        <input type="text" name="type" class="form-control">
+        <select name="type" class="form-control" required>
+            <option value="quido" selected>Quido</option>
+        </select>
     </div>
     <div class="mb-3">
         <label>Serial</label>

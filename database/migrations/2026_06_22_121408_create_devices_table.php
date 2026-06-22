@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
 
             $table->string('name');
+            $table->string('namespace')->unique();
             $table->string('ip')->unique();
             $table->string('type')->default('quido');
 
