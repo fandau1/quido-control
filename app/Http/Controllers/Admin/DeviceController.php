@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\User;
+use App\Models\UserPermissionDevice;
+use App\Models\UserPermissionDeviceIO;
 use Illuminate\Http\Request;
 use App\Models\Device;
 use Illuminate\Support\Facades\Http;
@@ -18,6 +21,60 @@ class DeviceController
     public function create()
     {
         return view('admin.devices.create');
+    }
+
+    public function permissions(Device $device)
+    {
+        $users = User::with(['devicePermissions.ioPermissions'])->get();
+
+        $ios = $device->IOs;
+
+        return view('admin.devices.permissions', compact('device', 'users', 'ios'));
+    }
+
+    public function permissionsUpdate(Request $request, Device $device)
+    {
+        foreach ($request->permissions as $userId => $ios) {
+            $permissionDevice = UserPermissionDevice::firstOrCreate(
+                [
+                    'user_id' => $userId,
+                    'device_id' => $device->id,
+                ],
+                [
+                    'role' => 'user',
+                ]
+            );
+
+            foreach ($ios as $ioId => $permission) {
+                $permission = $permission === '' ? null : $permission;
+
+                $exists = \DB::table('user_permission_device_ios')
+                    ->where('user_permission_device_id', $permissionDevice->id)
+                    ->where('device_io_id', $ioId)
+                    ->exists();
+
+                if ($exists) {
+                    \DB::table('user_permission_device_ios')
+                        ->where('user_permission_device_id', $permissionDevice->id)
+                        ->where('device_io_id', $ioId)
+                        ->update(['permission' => $permission, 'updated_at' => now()]);
+                } else {
+                    if ($permission !== null) { // nemá smysl insertovat prázdný záznam
+                        \DB::table('user_permission_device_ios')->insert([
+                            'user_permission_device_id' => $permissionDevice->id,
+                            'device_io_id' => $ioId,
+                            'permission' => $permission,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+        }
+
+        return redirect()
+            ->route('admin.devices.permissions', $device)
+            ->with('success', 'Permissions updated');
     }
 
     public function store(Request $request)

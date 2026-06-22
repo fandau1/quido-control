@@ -12,9 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('user_permission_device_ios', function (Blueprint $table) {
-            $table->id();
 
-            $table->foreignId('user_id')
+            $table->foreignId('user_permission_device_id')
                 ->constrained()
                 ->cascadeOnDelete();
 
@@ -22,10 +21,11 @@ return new class extends Migration
                 ->constrained('device_ios')
                 ->cascadeOnDelete();
 
-            $table->string('permission')->default('read');
-            // read | write | full
+            $table->string('permission');
 
             $table->timestamps();
+
+            $table->primary(['user_permission_device_id', 'device_io_id']);
         });
     }
 

@@ -12,11 +12,24 @@ Route::get('/', function () {
 });
 
 
-Route::middleware(['auth', IsAdmin::class])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', function() { return redirect()->route('admin.devices.index'); })->name('index');
-    Route::resource('devices', DeviceController::class);
-    Route::resource('users', UserController::class);
-});
+Route::middleware(['auth', IsAdmin::class])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/', function() {
+            return redirect()->route('admin.devices.index');
+        })->name('index');
+
+        Route::resource('devices', DeviceController::class);
+        Route::resource('users', UserController::class);
+
+        Route::get('/devices/{device}/permissions', [DeviceController::class, 'permissions'])
+            ->name('devices.permissions');
+
+        Route::post('/devices/{device}/permissions', [DeviceController::class, 'permissionsUpdate'])
+            ->name('devices.permissions.update');
+    });
 
 Route::get('/login', function() {
     return view('auth.login');
@@ -42,6 +55,8 @@ Route::post('/logout', function() {
  * Quido devices api middleware
  */
 
-Route::get('/device/{device:namespace}/fresh.xml', [QuidoController::class, 'fresh']);
-Route::get('/device/{device:namespace}/is.xml', [QuidoController::class, 'heartbeat']);
-Route::get('/device/{device:namespace}/set.xml', [QuidoController::class, 'set']);
+Route::prefix('device/{device:namespace}')->group(function () {
+    Route::get('/fresh.xml', [QuidoController::class, 'fresh']);
+    Route::get('/is.xml', [QuidoController::class, 'heartbeat']);
+    Route::get('/set.xml', [QuidoController::class, 'set']);
+});

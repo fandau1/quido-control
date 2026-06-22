@@ -37,6 +37,10 @@
             </td>
             <td>
                 <a href="{{ route('admin.devices.edit', $device) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ route('admin.devices.permissions', $device) }}"
+                   class="btn btn-sm btn-info">
+                    Permissions
+                </a>
                 <form action="{{ route('admin.devices.destroy', $device) }}" method="POST" class="d-inline">
                     @csrf
                     @method('DELETE')
