@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Models\User;
 use App\Models\UserPermissionDevice;
-use App\Models\UserPermissionDeviceIO;
 use Illuminate\Http\Request;
 use App\Models\Device;
 use Illuminate\Support\Facades\Http;
@@ -48,26 +47,23 @@ class DeviceController
             foreach ($ios as $ioId => $permission) {
                 $permission = $permission === '' ? null : $permission;
 
-                $exists = \DB::table('user_permission_device_ios')
-                    ->where('user_permission_device_id', $permissionDevice->id)
-                    ->where('device_io_id', $ioId)
-                    ->exists();
-
-                if ($exists) {
+                if ($permission === null) {
                     \DB::table('user_permission_device_ios')
                         ->where('user_permission_device_id', $permissionDevice->id)
                         ->where('device_io_id', $ioId)
-                        ->update(['permission' => $permission, 'updated_at' => now()]);
+                        ->delete();
                 } else {
-                    if ($permission !== null) { // nemá smysl insertovat prázdný záznam
-                        \DB::table('user_permission_device_ios')->insert([
+                    \DB::table('user_permission_device_ios')->upsert(
+                        [
                             'user_permission_device_id' => $permissionDevice->id,
                             'device_io_id' => $ioId,
                             'permission' => $permission,
                             'created_at' => now(),
                             'updated_at' => now(),
-                        ]);
-                    }
+                        ],
+                        ['user_permission_device_id', 'device_io_id'], // unique klíče
+                        ['permission', 'updated_at']                   // co updatovat
+                    );
                 }
             }
         }

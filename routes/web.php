@@ -55,8 +55,10 @@ Route::post('/logout', function() {
  * Quido devices api middleware
  */
 
-Route::prefix('device/{device:namespace}')->group(function () {
-    Route::get('/fresh.xml', [QuidoController::class, 'fresh']);
-    Route::get('/is.xml', [QuidoController::class, 'heartbeat']);
-    Route::get('/set.xml', [QuidoController::class, 'set']);
-});
+Route::prefix('device/{device:namespace}')
+    ->middleware('auth')
+    ->group(function () {
+        Route::get('/fresh.xml', [QuidoController::class, 'fresh']);
+        Route::get('/is.xml', [QuidoController::class, 'heartbeat']);
+        Route::get('/set.xml', [QuidoController::class, 'set']);
+    });
