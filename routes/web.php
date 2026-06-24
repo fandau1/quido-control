@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return view('spa');
+})->middleware('auth')->name('spa');
 
 
 Route::middleware(['auth', IsAdmin::class])
@@ -39,7 +39,7 @@ Route::post('/login', function() {
     $credentials = request()->only('username', 'password');
     if (Auth::attempt($credentials)) {
         request()->session()->regenerate();
-        return redirect()->route('admin.index');
+        return redirect()->route('spa');
     }
     return back()->withErrors(['username' => 'Invalid credentials']);
 });
