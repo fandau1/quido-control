@@ -1,5 +1,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import DeviceTemperatureCard from "./components/device/DeviceTemperatureCard.vue";
+import HGrid from "./components/layout/HGrid.vue";
+import VGrid from "./components/layout/VGrid.vue";
+import DeviceInputCard from "./components/device/DeviceInputCard.vue";
+import DeviceOutputCard from "./components/device/DeviceOutputCard.vue";
 
 const props = defineProps({
     namespace: { type: String, required: true }
@@ -39,6 +44,7 @@ async function fetchFresh() {
             name: el.getAttribute('name'),
             val: parseInt(el.getAttribute('val')),
             cnt: el.getAttribute('cnt'),
+            pic: el.getAttribute('pic')
         }))
 
         outputs.value = [...xml.querySelectorAll('dout')].map(el => ({
@@ -46,6 +52,7 @@ async function fetchFresh() {
             name: el.getAttribute('name'),
             val: parseInt(el.getAttribute('val')),
             pars: el.getAttribute('pars'),
+            pic: el.getAttribute('pic')
         }))
 
         temperature.value = [...xml.querySelectorAll('temp')].map(el => ({
@@ -108,67 +115,28 @@ onMounted(fetchFresh)
         <div v-if="loading" class="state">Načítám...</div>
         <div v-else-if="error" class="state error">{{ error }}</div>
 
-        <main v-else class="sections">
-
-            <!-- INPUTS -->
-            <section class="card">
+        <HGrid>
+            <VGrid>
+                <!-- INPUTS -->
                 <div class="card-title">Vstupy</div>
 
-                <div
-                    v-for="item in inputs"
-                    :key="'in-' + item.id"
-                    class="row"
-                    @click="openModal(item, 'input')"
-                >
-                    <div class="name">{{ item.name }}</div>
+                <DeviceInputCard v-for="item in inputs" :key="'in-' + item.id" :name=item.name :counterValue=item.cnt :imageIndex=item.pic @click="openModal(item, 'input')"/>
+            </VGrid>
 
-                    <div class="right">
-                        <span class="muted">{{ item.cnt }}</span>
-                        <span :class="item.val ? 'on' : 'off'">
-                            {{ item.val ? 'ON' : 'OFF' }}
-                        </span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- OUTPUTS -->
-            <section class="card">
+            <VGrid>
+                <!-- OUTPUTS -->
                 <div class="card-title">Výstupy</div>
 
-                <div
-                    v-for="item in outputs"
-                    :key="'out-' + item.id"
-                    class="row"
-                    @click="openModal(item, 'output')"
-                >
-                    <div class="name">
-                        {{ item.name }}
-                        <div class="sub" v-if="pulseSeconds(item.pars)">
-                            pulse {{ pulseSeconds(item.pars) }}s
-                        </div>
-                    </div>
+                <DeviceOutputCard v-for="item in outputs" :key="'out-' + item.id" :name=item.name :value=item.val :imageIndex=item.pic />
+            </VGrid>
 
-                    <span :class="item.val ? 'on' : 'off'">
-                        {{ item.val ? 'ON' : 'OFF' }}
-                    </span>
-                </div>
-            </section>
-
-            <!-- TEMP -->
-            <section class="card full">
+            <VGrid>
+                <!-- TEMP -->
                 <div class="card-title">Teplota</div>
 
-                <div v-for="t in temperature" :key="'t-' + t.id" class="temp">
-                    <div class="temp-val">
-                        {{ t.val.toFixed(1) }}°C
-                    </div>
-                    <div class="muted">
-                        min {{ t.tl }} · max {{ t.th }}
-                    </div>
-                </div>
-            </section>
-
-        </main>
+                <DeviceTemperatureCard v-for="t in temperature" :key="'t-' + t.id" :value="t.val" :unit="'°C'" :lowerLimit="t.tl" :topLimit="t.th" />
+            </VGrid>
+        </HGrid>
 
         <footer class="footer">
             {{ location }} · {{ formatTime(lastSync) }}
