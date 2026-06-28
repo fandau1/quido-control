@@ -6,9 +6,9 @@ use App\Http\Controllers\Auth\SessionAuthController;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('spa');
-})->name('spa');
+Route::view('/{any?}', 'spa')
+    ->where('any', '^(?!admin|api).*$')
+    ->name('spa');
 
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [SessionAuthController::class, 'showLogin'])

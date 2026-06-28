@@ -7,6 +7,7 @@ import Modal from "../components/layout/Modal.vue";
 import DeviceInputCard from "../components/device/DeviceInputCard.vue";
 import DeviceOutputCard from "../components/device/DeviceOutputCard.vue";
 import { fetchApi } from "@/utils/fetchApi.js";
+import router from "../router.js";
 
 const props = defineProps({
     namespace: { type: String, required: true }
@@ -100,6 +101,20 @@ function formatTime(date) {
     })
 }
 
+async function logout() {
+    try {
+        await fetchApi('/logout', {
+            method: 'POST'
+        })
+    } catch (e) {
+        // ignorujeme chybu
+    }
+
+    localStorage.removeItem('token')
+
+    await router.push('/login')
+}
+
 function pulseSeconds(pars) {
     if (!pars) return null
     const parts = pars.split(';')
@@ -119,6 +134,10 @@ onMounted(fetchFresh)
 
             <button class="btn" @click="fetchFresh" :disabled="loading">
                 ↻ Refresh
+            </button>
+
+            <button class="btn btn-logout" @click="logout">
+                ⎋ Logout
             </button>
         </header>
 

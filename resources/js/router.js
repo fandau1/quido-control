@@ -2,12 +2,38 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import LoginView from '@/views/LoginView.vue'
 import DeviceDashboardView from '@/views/DeviceDashboardView.vue'
+import NotFoundView from "./views/NotFoundView.vue";
 
 const routes = [
     {
         path: '/login',
         name: 'login',
         component: LoginView,
+    },
+    {
+        path: '/logout',
+        name: 'logout',
+        beforeEnter: async () => {
+            const token = localStorage.getItem('token')
+
+            if (token) {
+                try {
+                    await fetch('/api/logout', {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            Accept: 'application/json',
+                        },
+                    })
+                } catch (e) {
+                    // ignorujeme chyby, token smažeme stejně
+                }
+            }
+
+            localStorage.removeItem('token')
+
+            return '/login'
+        },
     },
     {
         path: '/',
@@ -19,6 +45,11 @@ const routes = [
         meta: {
             requiresAuth: true,
         }
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        name: 'not-found',
+        component: NotFoundView,
     }
 ]
 
