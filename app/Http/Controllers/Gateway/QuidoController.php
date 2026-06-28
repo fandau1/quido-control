@@ -70,10 +70,16 @@ class QuidoController extends Controller
         )->header('Content-Type', 'application/xml');
     }
 
-    public function set(Device $device, $params): string
+    public function set(Device $device): \Illuminate\Http\Response
     {
-        return response(
-            Http::get($this->url($device->ip, 'set.xml'))->body(),
-            200
-        )->header('Content-Type', 'application/xml');    }
+        $params = request()->query();
+
+        $url = $this->url($device->ip, 'set.xml');
+
+        $response = Http::get($url, $params);
+
+        // TODO přidat permission
+        return response($response->body(), 200)
+            ->header('Content-Type', 'application/xml');
+    }
 }

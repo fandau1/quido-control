@@ -1,7 +1,8 @@
 <script setup>
-import DeviceDashboard from "@/DeviceDashboard.vue";
+import ReloadApp from "./components/ReloadApp.vue";
 </script>
 
 <template>
-    <DeviceDashboard namespace="emko" />
+    <ReloadApp />
+    <RouterView />
 </template>
