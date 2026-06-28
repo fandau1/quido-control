@@ -9,11 +9,13 @@ const props = defineProps({
 
 const images = import.meta.glob(
     '../../../images/device-icons/*.png',
-    { eager: true, as: 'url' }
+    { eager: true }
 )
 
-const getImage = (i) =>
-    images[`../../../images/device-icons/bckg${i}.png`]
+const getImage = (i) => {
+    const mod = images[`../../../images/device-icons/bckg${i}.png`]
+    return mod?.default ?? mod
+}
 </script>
 
 <template>
