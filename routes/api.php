@@ -1,16 +1,16 @@
 <?php
 
-use App\Http\Controllers\AuthController;
+use App\Http\Controllers\auth\TokenAuthController;
 use App\Http\Controllers\Gateway\QuidoController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [TokenAuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/me', [TokenAuthController::class, 'me']);
 
-    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/logout', [TokenAuthController::class, 'logout']);
 
     /*
      * Devices

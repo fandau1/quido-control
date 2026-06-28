@@ -9,7 +9,7 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('admin.index') }}">Admin</a>
+            <a class="navbar-brand" href="{{ route('admin.devices.index') }}">Admin</a>
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ route('admin.devices.index') }}">Devices</a></li>
@@ -17,7 +17,7 @@
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <form action="{{ route('logout') }}" method="POST">
+                        <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
                             <button class="nav-link btn btn-link" type="submit">Logout</button>
                         </form>

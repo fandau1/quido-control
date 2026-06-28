@@ -1,13 +1,12 @@
 <?php
 
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\auth;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Auth;
 
-class AuthController extends Controller
+class TokenAuthController extends Controller
 {
     public function login(Request $request)
     {
