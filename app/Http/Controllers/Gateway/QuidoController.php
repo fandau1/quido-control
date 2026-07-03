@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Gateway;
 
 use App\Models\Device;
 use App\Models\UserPermissionDevice;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use SimpleXMLElement;
@@ -74,11 +73,41 @@ class QuidoController extends Controller
     {
         $params = request()->query();
 
+        $user = auth()->user();
+
+        // TODO: dočasně povolen jen pulz (type=p) na jednotlivém výstupu.
+        // Ostatní typy (s, r, i, c, C, S, R, A, T) jsou zakázané, dokud
+        // nebude domyšlená a otestovaná permission logika i pro ně
+        // (hromadné příkazy S/R/A/T a nulování čítačů C nemají jasně
+        // definované mapování na jednotlivé io permissions).
+        if (($params['type'] ?? null) !== 'p') {
+            abort(403, 'Tento typ příkazu není povolen.');
+        }
+
+        if (!isset($params['id']) || !ctype_digit((string) $params['id'])) {
+            abort(422, 'Chybí nebo je neplatný parametr id.');
+        }
+
+        $devicePermission = UserPermissionDevice::where('user_id', $user->id)
+            ->where('device_id', $device->id)
+            ->firstOrFail();
+
+        $allowed = $devicePermission->ioPermissions()
+            ->with('io')
+            ->get()
+            ->groupBy(fn($p) => $p->io->type)
+            ->map(fn($group) => $group->pluck('io.external_id')->flip());
+
+        $allowedOutIds = $allowed['dout'];
+
+        if (!isset($allowedOutIds[(int) $params['id']])) {
+            abort(403, 'Nemáte oprávnění ovládat tento výstup.');
+        }
+
         $url = $this->url($device->ip, 'set.xml');
 
         $response = Http::get($url, $params);
 
-        // TODO přidat permission
         return response($response->body(), 200)
             ->header('Content-Type', 'application/xml');
     }
