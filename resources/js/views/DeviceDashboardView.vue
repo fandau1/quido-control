@@ -175,6 +175,12 @@ onMounted(fetchFresh)
 
         <footer class="footer">
             {{ location }} · {{ formatTime(lastSync) }}
+
+            ·
+
+            <a href="/admin/devices" class="footer-link">
+                Admin
+            </a>
         </footer>
 
         <!-- MODAL -->
