@@ -46,10 +46,6 @@ async function login() {
     <div class="login-page">
         <div class="login-card">
 
-            <div class="logo">
-                ⚡
-            </div>
-
             <h1>Quido Control</h1>
             <p class="subtitle">
                 Přihlášení do systému
@@ -92,11 +88,7 @@ async function login() {
     display: flex;
     justify-content: center;
     align-items: center;
-
-    background:
-        radial-gradient(circle at top, #1f2937 0%, #121212 45%),
-        #121212;
-
+    background: #121212;
     color: #e5e5e5;
     font-family: system-ui, sans-serif;
 }
@@ -104,50 +96,32 @@ async function login() {
 .login-card {
     width: 100%;
     max-width: 380px;
-
     padding: 40px;
-
-    background: rgba(25, 25, 25, 0.95);
-
-    border: 1px solid #2d2d2d;
-    border-radius: 20px;
-
-    box-shadow:
-        0 10px 40px rgba(0,0,0,.5),
-        inset 0 1px 0 rgba(255,255,255,.03);
-
-    backdrop-filter: blur(20px);
+    background: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
 .logo {
     width: 64px;
     height: 64px;
-
     margin: 0 auto 20px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    border-radius: 16px;
-
-    background: linear-gradient(
-        135deg,
-        #3b82f6,
-        #2563eb
-    );
-
-    font-size: 28px;
-
-    box-shadow:
-        0 8px 24px rgba(37,99,235,.35);
+    border-radius: 12px;
+    background: #54984d;
+    font-size: 32px;
+    box-shadow: 0 8px 24px rgba(84, 152, 77, 0.3);
 }
 
 h1 {
     text-align: center;
     font-size: 28px;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 8px;
+    color: #e5e5e5;
 }
 
 .subtitle {
@@ -159,27 +133,20 @@ h1 {
 
 .input {
     width: 100%;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-
-    background: #161616;
-
-    border: 1px solid #2a2a2a;
-    border-radius: 12px;
-
-    color: #fff;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: #242424;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    color: #e5e5e5;
     font-size: 15px;
-
-    transition: .2s;
+    transition: all 0.2s ease;
 }
 
 .input:focus {
     outline: none;
-
-    border-color: #3b82f6;
-
-    box-shadow:
-        0 0 0 3px rgba(59,130,246,.15);
+    border-color: #54984d;
+    box-shadow: 0 0 0 3px rgba(84, 152, 77, 0.15);
 }
 
 .input::placeholder {
@@ -188,50 +155,39 @@ h1 {
 
 .button {
     width: 100%;
-    padding: 14px;
-
-    margin-top: 10px;
-
+    padding: 12px;
+    margin-top: 16px;
     border: none;
-    border-radius: 12px;
-
-    background: linear-gradient(
-        135deg,
-        #2563eb,
-        #3b82f6
-    );
-
+    border-radius: 10px;
+    background: #54984d;
     color: white;
     font-size: 15px;
     font-weight: 600;
-
     cursor: pointer;
-
-    transition: .2s;
+    transition: all 0.2s ease;
 }
 
 .button:hover:not(:disabled) {
-    transform: translateY(-1px);
+    background: #62b356;
+    box-shadow: 0 8px 24px rgba(84, 152, 77, 0.3);
+}
 
-    box-shadow:
-        0 8px 24px rgba(37,99,235,.35);
+.button:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
 .button:disabled {
-    opacity: .6;
+    opacity: 0.6;
     cursor: not-allowed;
 }
 
 .error {
     margin-bottom: 16px;
     padding: 12px;
-
-    border-radius: 12px;
-
-    background: rgba(239,68,68,.1);
-    border: 1px solid rgba(239,68,68,.3);
-
-    color: #f87171;
+    border-radius: 10px;
+    background: rgba(255, 112, 112, 0.1);
+    border: 1px solid rgba(255, 112, 112, 0.3);
+    color: #ff7070;
     font-size: 14px;
 }
 </style>

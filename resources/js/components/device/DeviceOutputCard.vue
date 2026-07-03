@@ -43,20 +43,21 @@ const getImage = (i) => {
 }
 
 img {
-    width: 28px;
-    height: 28px;
-    opacity: 0.9;
+    width: 32px;
+    height: 32px;
+    opacity: 0.85;
+    filter: brightness(1.1);
 }
 
 .name {
     font-weight: 600;
     font-size: 14px;
-    color: #1f2a37;
+    color: #e0e0e0;
 }
 
 .value {
     font-size: 18px;
     font-weight: 700;
-    color: #111827;
+    color: #54984d;
 }
 </style>

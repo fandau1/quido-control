@@ -87,6 +87,7 @@ async function toggleOutput(item) {
         await fetchApi(`/device/${props.namespace}/set.xml?type=p&id=${item.id}`)
         // refresh data
         await fetchFresh();
+        closeModal();
     } catch (e) {
         // volitelně: zobraz chybu
     }
@@ -151,7 +152,7 @@ onMounted(fetchFresh)
                     <!-- INPUTS -->
                     <div class="card-title">Vstupy</div>
 
-                    <DeviceInputCard v-for="item in inputs" :key="'in-' + item.id" :name=item.name :counterValue=item.cnt :imageIndex=item.pic @click="openModal(item, 'input')"/>
+                    <DeviceInputCard v-for="item in inputs" :key="'in-' + item.id" :name=item.name :counterValue=item.cnt :imageIndex=item.pic />
                 </VGrid>
 
                 <VGrid class="device-list">
@@ -180,39 +181,6 @@ onMounted(fetchFresh)
         <Modal v-model="modal">
             <template #default="{ close }">
                 <div v-if="modalData">
-                    <div class="modal-title">
-                        {{ modalData.name }}
-                    </div>
-
-                    <div class="modal-body">
-                        <div class="muted">
-                            {{ modalData.role === 'input' ? 'Vstup' : 'Výstup' }}
-                            · {{ modalData.val ? 'ON' : 'OFF' }}
-                        </div>
-
-                        <div class="actions">
-                            <button v-if="modalData.role === 'output'" class="btn-primary">
-                                Pulse
-                            </button>
-
-                            <button v-else class="btn">
-                                Historie
-                            </button>
-                        </div>
-
-                        <!-- FIX HERE -->
-                        <button class="close" @click="close">
-                            Zavřít
-                        </button>
-
-                    </div>
-                </div>
-            </template>
-        </Modal>
-
-        <Modal v-model="modal">
-            <template #default="{ close }">
-                <div v-if="modalData">
                     <div class="modal-title">{{ modalData.name }}</div>
 
                     <div class="modal-body">
@@ -223,11 +191,7 @@ onMounted(fetchFresh)
 
                         <div class="actions">
                             <button v-if="modalData.role === 'output' && !modalData.val" class="btn-toggle" @click="toggleOutput(modalData)">
-                                ⬤ Sepnout
-                            </button>
-
-                            <button v-else class="btn">
-                                Historie
+                                Sepnout
                             </button>
                         </div>
 
@@ -266,25 +230,46 @@ main {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px;
+    padding: 16px;
     flex-wrap: wrap;
-    gap: 8px;
-    border-bottom: 5px solid #54984D;
-    color: #54984D;
+    gap: 12px;
+    border-bottom: 3px solid #54984d;
+    color: #54984d;
+    background: rgba(0, 0, 0, 0.2);
 }
 
 .title {
     font-size: 28px;
     flex: 1;
     min-width: 120px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
 }
 
 .btn {
-    background: none;
-    border: 1px solid #333;
-    color: #e5e5e5;
-    padding: 6px 10px;
+    background: rgba(84, 152, 77, 0.1);
+    border: 1px solid rgba(84, 152, 77, 0.3);
+    color: #54984d;
+    padding: 8px 14px;
     border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+    background: rgba(84, 152, 77, 0.2);
+    border-color: rgba(84, 152, 77, 0.5);
+    box-shadow: 0 2px 8px rgba(84, 152, 77, 0.15);
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 @media (max-width: 480px) {
@@ -310,13 +295,14 @@ main {
 
 /* STATES */
 .state {
-    padding: 20px;
+    padding: 32px 20px;
     text-align: center;
     color: #888;
+    font-size: 16px;
 }
 
 .error {
-    color: #ff6b6b;
+    color: #ff7070;
 }
 
 .btn-toggle {
@@ -327,34 +313,36 @@ main {
     border: 1px solid #3fb950;
     background: #3fb95022;
     color: #3fb950;
-    cursor: pointer;
-    transition: background 0.15s;
+    font-weight: 600;
 }
 
-.btn-toggle:active {
-    background: #3fb95044;
+.btn-toggle:hover {
+    background: #3fb95033;
 }
 
 .card-title {
     font-size: 12px;
-    padding: 12px;
-    color: #888;
-    border-bottom: 1px solid #222;
+    padding: 16px 12px 8px 12px;
+    color: #999;
+    border-bottom: 1px solid #2a2a2a;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .muted {
-    font-size: 11px;
-    color: #777;
+    font-size: 12px;
+    color: #888;
 }
 
 /* FOOTER */
 .footer {
     margin-top: 20px;
-    padding: 8px;
-    font-size: 11px;
-    color: #666;
-    background: #121212;
-    border-top: 1px solid #222;
+    padding: 12px;
+    font-size: 12px;
+    color: #777;
+    background: rgba(0, 0, 0, 0.3);
+    border-top: 1px solid #2a2a2a;
 }
 
 /* MODAL */
@@ -362,7 +350,8 @@ main {
     position: fixed;
     inset: 0;
     padding: 10px;
-    background: rgba(0,0,0,0.7);
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -372,16 +361,25 @@ main {
     width: 92%;
     max-height: 85vh;
     overflow-y: auto;
-    background: #1b1b1b;
-    border: 1px solid #252525;
-    border-radius: 14px;
+    background: #1f1f1f;
+    border: 1px solid #3a3a3a;
+    border-radius: 16px;
     max-width: 320px;
-    padding: 12px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
 .modal-title {
-    font-size: 16px;
-    margin-bottom: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #e5e5e5;
+}
+
+.modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .actions {
@@ -395,15 +393,31 @@ main {
     background: #3fb95022;
     border: 1px solid #3fb950;
     color: #3fb950;
-    padding: 10px;
+    padding: 12px;
     border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #3fb95033;
+    box-shadow: 0 4px 12px rgba(63, 185, 80, 0.2);
 }
 
 .close {
-    margin-top: 10px;
+    margin-top: 16px;
     width: 100%;
     background: none;
     border: none;
-    color: #666;
+    color: #888;
+    padding: 10px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    font-size: 14px;
+}
+
+.close:hover {
+    color: #b0b0b0;
 }
 </style>

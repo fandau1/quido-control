@@ -44,19 +44,19 @@ const decimals = props.decimals ?? 2
 .value {
     font-size: 22px;
     font-weight: 700;
-    color: #111827;
+    color: #54984d;
 }
 
 .unit {
     font-size: 13px;
-    opacity: 0.6;
+    color: #a0a0a0;
 }
 
 .limits {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    opacity: 0.6;
+    color: #707070;
     margin-top: 6px;
 }
 </style>
