@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\NamespaceController;
-use App\Http\Controllers\auth\TokenAuthController;
+use App\Http\Controllers\Auth\TokenAuthController;
 use App\Http\Controllers\Gateway\QuidoController;
 use Illuminate\Support\Facades\Route;
 
