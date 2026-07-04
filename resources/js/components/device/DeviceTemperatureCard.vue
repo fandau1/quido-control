@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from "vue"
 import DeviceCard from "./DeviceCard.vue"
 
 const props = defineProps({
@@ -10,20 +11,27 @@ const props = defineProps({
 })
 
 const decimals = props.decimals ?? 2
+
+const isOutOfLimit = computed(() => {
+    return (
+        (props.lowerLimit !== undefined && props.value < props.lowerLimit) ||
+        (props.topLimit !== undefined && props.value > props.topLimit)
+    )
+})
 </script>
 
 <template>
     <DeviceCard class="sensor">
         <div class="main">
-      <span class="value">
+      <span class="value" :class="{ 'value--danger': isOutOfLimit }">
         {{ props.value.toFixed(decimals) }}
       </span>
             <span class="unit">{{ props.unit }}</span>
         </div>
 
         <div class="limits">
-            <span>{{ props.lowerLimit }}</span>
-            <span>{{ props.topLimit }}</span>
+            <span>{{ props.lowerLimit }}{{ props.unit }}</span>
+            <span>{{ props.topLimit }}{{ props.unit }}</span>
         </div>
     </DeviceCard>
 </template>
@@ -45,6 +53,10 @@ const decimals = props.decimals ?? 2
     font-size: 22px;
     font-weight: 700;
     color: #54984d;
+}
+
+.value--danger {
+    color: #d64545;
 }
 
 .unit {
