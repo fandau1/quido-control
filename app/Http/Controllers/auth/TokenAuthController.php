@@ -23,10 +23,21 @@ class TokenAuthController extends Controller
 
         $user->tokens()->delete(); // optional single session
 
-        $token = $user->createToken('spa')->plainTextToken;
+        $user->forceFill([
+            'last_login_at' => now(),
+        ])->save();
+
+        $token = $user->createToken('spa');
+
+        // Store IP and user-agent
+        $token->accessToken->forceFill([
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'last_used_at' => now(),
+        ])->save();
 
         return response()->json([
-            'token' => $token,
+            'token' => $token->plainTextToken,
             'user' => $user,
         ]);
     }

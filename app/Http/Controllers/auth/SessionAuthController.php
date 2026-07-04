@@ -30,6 +30,10 @@ class SessionAuthController extends Controller
 
         $request->session()->regenerate();
 
+        Auth::user()?->forceFill([
+            'last_login_at' => now(),
+        ])->save();
+
         return redirect()->intended('/admin/devices');
     }
 

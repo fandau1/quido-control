@@ -14,6 +14,7 @@
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{{ route('admin.devices.index') }}">Devices</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('admin.users.index') }}">Users</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('admin.tokens.index') }}">Tokens</a></li>
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item">

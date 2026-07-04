@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DeviceController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\TokenController;
 use App\Http\Controllers\Auth\SessionAuthController;
 use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +33,12 @@ Route::middleware(['auth', IsAdmin::class])
 
         Route::resource('users', UserController::class);
 
+        Route::delete('tokens/{token}', [TokenController::class, 'destroy'])
+            ->name('tokens.destroy');
+
+        Route::get('tokens', [TokenController::class, 'index'])
+            ->name('tokens.index');
+
         Route::get(
             'devices/{device}/permissions',
             [DeviceController::class, 'permissions']
@@ -42,3 +49,5 @@ Route::middleware(['auth', IsAdmin::class])
             [DeviceController::class, 'permissionsUpdate']
         )->name('devices.permissions.update');
     });
+
+

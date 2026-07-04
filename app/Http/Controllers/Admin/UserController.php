@@ -11,7 +11,11 @@ class UserController
 {
     public function index()
     {
-        $users = User::all();
+        $users = User::query()
+            ->withCount('tokens')
+            ->withMax('tokens', 'last_used_at')
+            ->get();
+
         return view('admin.users.index', compact('users'));
     }
 
