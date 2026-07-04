@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import packageJson from '../../../package.json'
 import DeviceTemperatureCard from "../components/device/DeviceTemperatureCard.vue";
 import HGrid from "../components/layout/HGrid.vue";
 import VGrid from "../components/layout/VGrid.vue";
@@ -9,27 +10,69 @@ import DeviceOutputCard from "../components/device/DeviceOutputCard.vue";
 import { fetchApi } from "@/utils/fetchApi.js";
 import router from "../router.js";
 
-const props = defineProps({
-    namespace: { type: String, required: true }
-})
-
+const namespaces = ref([])
+const selectedNamespace = ref(localStorage.getItem('selected-namespace') ?? '')
 const inputs = ref([])
 const outputs = ref([])
 const temperature = ref([])
 const location = ref('')
+const currentUser = ref(null)
 const lastSync = ref(null)
+const appVersion = packageJson.version
 const loading = ref(true)
 const error = ref(null)
 
 const modal = ref(false)
 const modalData = ref(null)
 
+function currentNamespaceLabel(namespace) {
+    return namespaces.value.find(item => item.namespace === namespace)?.name ?? namespace
+}
+
+async function fetchNamespaces() {
+    const res = await fetchApi('/namespaces')
+
+    if (!res?.ok) {
+        throw new Error(`Seznam namespace se nepodařilo načíst: ${res?.status ?? 'unknown'}`)
+    }
+
+    namespaces.value = await res.json()
+
+    if (!namespaces.value.length) {
+        throw new Error('Nemáte přidělený žádný namespace.')
+    }
+
+    const storedNamespace = selectedNamespace.value
+    const isValidSelection = namespaces.value.some(item => item.namespace === storedNamespace)
+
+    selectedNamespace.value = isValidSelection
+        ? storedNamespace
+        : namespaces.value[0].namespace
+
+    localStorage.setItem('selected-namespace', selectedNamespace.value)
+}
+
+function ensureNamespaceSelection() {
+    if (selectedNamespace.value) {
+        return
+    }
+
+    if (namespaces.value.length) {
+        selectedNamespace.value = namespaces.value[0].namespace
+        localStorage.setItem('selected-namespace', selectedNamespace.value)
+    }
+}
+
 async function fetchFresh() {
+    if (!selectedNamespace.value) {
+        return
+    }
+
     loading.value = true
     error.value = null
 
     try {
-        const res = await fetchApi(`/device/${props.namespace}/fresh.xml`);
+        const res = await fetchApi(`/device/${selectedNamespace.value}/fresh.xml`);
 
         if (!res.ok) {
             error.value = `Chyba serveru: ${res.status}`
@@ -84,7 +127,7 @@ function closeModal() {
 
 async function toggleOutput(item) {
     try {
-        await fetchApi(`/device/${props.namespace}/set.xml?type=p&id=${item.id}`)
+        await fetchApi(`/device/${selectedNamespace.value}/set.xml?type=p&id=${item.id}`)
         // refresh data
         await fetchFresh();
         closeModal();
@@ -116,6 +159,23 @@ async function logout() {
     await router.push('/login')
 }
 
+async function fetchCurrentUser() {
+    try {
+        const res = await fetchApi('/me')
+
+        if (res?.ok) {
+            currentUser.value = await res.json()
+        }
+    } catch (e) {
+        // ignorujeme chybu, footer jen nezobrazí jméno
+    }
+}
+
+async function selectNamespace() {
+    localStorage.setItem('selected-namespace', selectedNamespace.value)
+    await fetchFresh()
+}
+
 function pulseSeconds(pars) {
     if (!pars) return null
     const parts = pars.split(';')
@@ -123,7 +183,19 @@ function pulseSeconds(pars) {
     return isNaN(ms) ? null : (ms / 10).toFixed(1)
 }
 
-onMounted(fetchFresh)
+onMounted(async () => {
+    try {
+        await fetchNamespaces()
+        ensureNamespaceSelection()
+        await Promise.all([
+            fetchFresh(),
+            fetchCurrentUser(),
+        ])
+    } catch (e) {
+        error.value = e instanceof Error ? e.message : 'Seznam namespace se nepodařilo načíst.'
+        loading.value = false
+    }
+})
 </script>
 
 <template>
@@ -131,7 +203,19 @@ onMounted(fetchFresh)
 
         <!-- TOPBAR -->
         <header class="topbar">
-            <h1 class="title">{{ location }}</h1>
+            <h1 class="title namespace-picker">
+                <select
+                    id="namespace-select"
+                    v-model="selectedNamespace"
+                    class="namespace-select"
+                    :disabled="!namespaces.length || loading"
+                    @change="selectNamespace"
+                >
+                    <option v-for="item in namespaces" :key="item.namespace" :value="item.namespace">
+                        {{ item.name }} ({{ item.namespace }})
+                    </option>
+                </select>
+            </h1>
 
             <button class="btn" @click="fetchFresh" :disabled="loading">
                 ↻ Refresh
@@ -178,7 +262,21 @@ onMounted(fetchFresh)
 
             ·
 
-            <a href="/admin/devices" class="footer-link">
+            <span v-if="currentUser">
+                Přihlášen: <strong>{{ currentUser.username }}</strong>
+            </span>
+
+            <span v-else>
+                Přihlášený uživatel: —
+            </span>
+
+            ·
+
+            Verze: <strong>{{ appVersion }}</strong>
+
+            ·
+
+            <a href="/admin" class="footer-link">
                 Admin
             </a>
         </footer>
@@ -244,12 +342,40 @@ main {
     background: rgba(0, 0, 0, 0.2);
 }
 
-.title {
-    font-size: 28px;
+.title.namespace-picker {
     flex: 1;
     min-width: 120px;
+}
+
+.namespace-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #54984d;
+    font-size: 24px;
     font-weight: 700;
     letter-spacing: -0.5px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 2px 22px 2px 2px;
+    background-image: linear-gradient(45deg, transparent 50%, #54984d 50%),
+    linear-gradient(135deg, #54984d 50%, transparent 50%);
+    background-position: right 8px top 55%, right 2px top 55%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+}
+
+.namespace-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.namespace-select option {
+    background: #171717;
+    color: #e5e5e5;
+    font-weight: 500;
 }
 
 .btn {
@@ -286,6 +412,10 @@ main {
     .topbar {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .namespace-picker {
+        min-width: 0;
     }
 }
 
@@ -349,6 +479,29 @@ main {
     color: #777;
     background: rgba(0, 0, 0, 0.3);
     border-top: 1px solid #2a2a2a;
+}
+
+.footer strong {
+    color: #54984d;
+}
+
+.footer-link {
+    color: #60a5fa;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    margin-left: 4px;
+}
+
+.footer-link:hover {
+    color: #93c5fd;
+}
+
+.footer-link:active {
+    color: #3b82f6;
+}
+
+.footer-link:active {
+    color: #3b82f6;
 }
 
 /* MODAL */

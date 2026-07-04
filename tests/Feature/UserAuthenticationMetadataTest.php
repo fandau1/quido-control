@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Models\Device;
 use App\Models\User;
+use App\Models\UserPermissionDevice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +86,19 @@ class UserAuthenticationMetadataTest extends TestCase
             'last_login_at' => Carbon::parse('2026-07-03 08:00:00'),
         ]);
         $tokenUser->save();
+
+        $device = Device::query()->forceCreate([
+            'name' => 'Main device',
+            'namespace' => 'emko-main',
+            'ip' => '192.168.1.10',
+            'type' => 'quido',
+        ]);
+
+        UserPermissionDevice::query()->forceCreate([
+            'user_id' => $tokenUser->id,
+            'device_id' => $device->id,
+            'role' => Role::USER,
+        ]);
 
         $token = $tokenUser->createToken('spa');
 

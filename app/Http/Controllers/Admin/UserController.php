@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Carbon;
 use App\Enums\Role;
 
 class UserController
@@ -13,8 +14,15 @@ class UserController
     {
         $users = User::query()
             ->withCount('tokens')
-            ->withMax('tokens', 'last_used_at')
             ->get();
+
+        $users->each(function (User $user) {
+            $latestTokenUsedAt = $user->tokens()->max('last_used_at');
+            $user->setAttribute(
+                'latest_token_used_at',
+                $latestTokenUsedAt ? Carbon::parse($latestTokenUsedAt) : null
+            );
+        });
 
         return view('admin.users.index', compact('users'));
     }
