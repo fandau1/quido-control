@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         User::factory()->create([
             'username' => 'admin',
-            'password' => Hash::make('quido'),
+            'password' => 'quido',
             'role' => \App\Enums\Role::ADMIN,
         ]);
     }
