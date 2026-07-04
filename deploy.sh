@@ -22,7 +22,6 @@ php artisan route:cache
 php artisan view:cache
 
 echo "Nastavuji oprávnění..."
-chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 
 echo "Hotovo."
