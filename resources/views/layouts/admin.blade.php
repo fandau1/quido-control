@@ -16,7 +16,14 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('admin.users.index') }}">Users</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('admin.tokens.index') }}">Tokens</a></li>
                 </ul>
+
                 <ul class="navbar-nav">
+                    <li class="nav-item me-3">
+                        <a href="{{ route('spa') }}" class="btn btn-success fw-bold">
+                            Back to App
+                        </a>
+                    </li>
+
                     <li class="nav-item">
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf

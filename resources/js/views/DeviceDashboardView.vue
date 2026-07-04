@@ -218,11 +218,11 @@ onMounted(async () => {
             </h1>
 
             <button class="btn" @click="fetchFresh" :disabled="loading">
-                ↻ Refresh
+                ↻ Obnovit
             </button>
 
             <button class="btn btn-logout" @click="logout">
-                ⎋ Logout
+                ⎋ Odhlásit
             </button>
         </header>
 
