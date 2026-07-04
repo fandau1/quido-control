@@ -2,9 +2,6 @@
 
 set -e
 
-echo "Aktualizuji zdrojové kódy..."
-git pull origin main
-
 echo "Instaluji NPM balíčky..."
 npm install
 echo "Generuji frontend..."
