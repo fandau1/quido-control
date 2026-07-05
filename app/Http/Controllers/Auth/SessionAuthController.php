@@ -38,7 +38,7 @@ class SessionAuthController extends Controller
 
             return back()
                 ->withErrors([
-                    'username' => 'Nemáte oprávnění pro přístup do administrace.',
+                    'username' => 'You do not have permission to access the admin panel.',
                 ])
                 ->onlyInput('username');
         }
