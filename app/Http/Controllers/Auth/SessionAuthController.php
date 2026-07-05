@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Role;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
@@ -28,14 +29,29 @@ class SessionAuthController extends Controller
                 ->onlyInput('username');
         }
 
+        // Přihlášení proběhlo, ale ověříme, že jde o admina
+        if (Auth::user()->role !== Role::ADMIN) {
+            Auth::logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors([
+                    'username' => 'Nemáte oprávnění pro přístup do administrace.',
+                ])
+                ->onlyInput('username');
+        }
+
         $request->session()->regenerate();
 
-        Auth::user()?->forceFill([
+        Auth::user()->forceFill([
             'last_login_at' => now(),
         ])->save();
 
         return redirect()->intended('/admin/devices');
     }
+
 
     public function logout(Request $request)
     {
