@@ -250,8 +250,7 @@ onMounted(async () => {
         </header>
 
         <!-- STATES -->
-        <div v-if="loading" class="state">Načítám...</div>
-        <div v-else-if="error" class="state error">{{ error }}</div>
+        <div v-if="error" class="state error">{{ error }}</div>
 
         <main>
             <HGrid class="devices-groups">
@@ -281,7 +280,7 @@ onMounted(async () => {
         </main>
 
         <footer class="footer">
-            {{ location }} · {{ formatTime(lastSync) }}
+            {{ location }} · <span v-if="loading">↻</span> {{ formatTime(lastSync) }}
 
             ·
 
