@@ -129,7 +129,7 @@ async function toggleOutput(item) {
     try {
         await fetchApi(`/device/${selectedNamespace.value}/set.xml?type=p&id=${item.id}`)
         // refresh data
-        await fetchFresh();
+        fastRefreshThenSettle() // burst of fast polling to catch the state change
         closeModal();
     } catch (e) {
         // volitelně: zobraz chybu
@@ -176,11 +176,33 @@ async function selectNamespace() {
     await fetchFresh()
 }
 
-function pulseSeconds(pars) {
-    if (!pars) return null
-    const parts = pars.split(';')
-    const ms = parseInt(parts[4])
-    return isNaN(ms) ? null : (ms / 10).toFixed(1)
+const FAST_INTERVAL = 1000   // 1s
+const NORMAL_INTERVAL = 8000 // normal steady polling
+const FAST_BURST_DURATION = 5000 // how long to stay "fast" after a trigger
+
+let pollTimer = null
+
+function startPolling(intervalMs) {
+    clearPolling()
+    pollTimer = setInterval(fetchFresh, intervalMs)
+}
+
+function clearPolling() {
+    if (pollTimer) {
+        clearInterval(pollTimer)
+        pollTimer = null
+    }
+}
+
+// Call this whenever you want a quick burst of fast refreshes
+// (e.g. after clicking refresh, or after toggling an output)
+function fastRefreshThenSettle() {
+    fetchFresh() // immediate refresh
+    startPolling(FAST_INTERVAL)
+
+    setTimeout(() => {
+        startPolling(NORMAL_INTERVAL)
+    }, FAST_BURST_DURATION)
 }
 
 onMounted(async () => {
@@ -191,6 +213,7 @@ onMounted(async () => {
             fetchFresh(),
             fetchCurrentUser(),
         ])
+        startPolling(NORMAL_INTERVAL) // start steady background polling
     } catch (e) {
         error.value = e instanceof Error ? e.message : 'Seznam namespace se nepodařilo načíst.'
         loading.value = false
