@@ -21,8 +21,6 @@ class TokenAuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        $user->tokens()->delete(); // optional single session
-
         $user->forceFill([
             'last_login_at' => now(),
         ])->save();
@@ -50,6 +48,15 @@ class TokenAuthController extends Controller
 
         return response()->json([
             'message' => 'Logged out',
+        ]);
+    }
+
+    public function logoutAll(Request $request)
+    {
+        $request->user()->tokens()->delete();
+
+        return response()->json([
+            'message' => 'Logged out from all devices',
         ]);
     }
 
