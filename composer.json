@@ -1,10 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "fandau1/quido-control",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "Webová aplikace pro ovládání a monitoring I/O modulů Papouch Quido.",
+    "keywords": ["laravel", "vue", "quido", "papouch", "iot"],
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/fandau1/quido-control",
+    "support": {
+        "issues": "https://github.com/fandau1/quido-control/issues",
+        "source": "https://github.com/fandau1/quido-control"
+    },
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.8",

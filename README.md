@@ -1,58 +1,118 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Quido Control
+
+Webová aplikace pro vzdálené ovládání a správu přístupů do I/O modulů
+[Papouch Quido](https://papouch.com/io-moduly/quido/) přes Ethernet.
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="docs/screenshots/quido-control-v1.0.0-dashboard.png" alt="Dashboard Quido Control" width="840">
 </p>
 
-## About Laravel
+Quido samo o sobě umí ovládat vstupy a výstupy, ale nezná uživatele ani role.
+Quido Control vzniklo proto, aby šlo určit, kdo co smí ovládat – přidává
+přihlášení, role a oprávnění pro jednotlivé vstupy a výstupy. Běží na serveru
+v místní síti a s Quidy komunikuje přes jejich HTTP/XML rozhraní.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Co umí
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Dashboard s výběrem zařízení, stavem vstupů (`din`), výstupů (`dout`)
+  a teploty (`temp`) – včetně čítačů impulzů.
+- Ovládání výstupů pulzem přímo z prohlížeče.
+- Automatické obnovování stavu (8 s, po akci zrychleně 1 s).
+- Uživatelé s rolemi `admin`/`user` a právy `r`, `w`, `rw` pro každé I/O.
+- API tokeny přes Laravel Sanctum s evidencí IP a user-agenta.
+- Administrace zařízení, uživatelů, tokenů a oprávnění.
+- Instalovatelné PWA.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Požadavky
 
-## Learning Laravel
+- PHP 8.3+ (`pdo_sqlite`, `simplexml`, `mbstring`, `openssl`, `curl`)
+- Composer
+- Node.js 20.19+ nebo 22.12+ a npm
+- Quido dostupné ze serveru (např. `http://192.168.1.50/fresh.xml`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Databáze
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Výchozí databáze je **SQLite** – data se ukládají do souboru
+`database/database.sqlite` a není potřeba instalovat databázový server.
+Při ruční instalaci se ujistěte, že soubor existuje.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalace
 
 ```bash
-composer require laravel/boost --dev
+git clone https://github.com/fandau1/quido-control.git
+cd quido-control
 
-php artisan boost:install
+composer install
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
+
+php artisan migrate --seed
+npm install
+npm run build
+
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Aplikace poběží na `http://127.0.0.1:8000`. Zkráceně lze použít
+`composer setup` a poté `php artisan db:seed`.
 
-## Contributing
+Seeder vytvoří administrátora `admin` s výchozím heslem `quido`. Po prvním
+přihlášení si heslo změňte v administraci v sekci **Users**.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Přidání Quida
 
-## Code of Conduct
+1. Přihlaste se do administrace na `/admin/login`.
+2. V **Devices → Add device** vyplňte název, namespace (bez mezer) a IP adresu
+   zařízení (případně celou URL včetně `http://`).
+3. Aplikace sama načte `fresh.xml` a zaeviduje vstupy, výstupy a teplotní čidla.
+4. V **Permissions** nastavte uživatelům práva k jednotlivým I/O.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+<p align="center">
+  <img src="docs/screenshots/quido-control-v1.0.0-admin.png" alt="Administrace a oprávnění" width="840">
+</p>
 
-## Security Vulnerabilities
+## Testy
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer test        # nebo php artisan test
+```
 
-## License
+Testy běží nad SQLite v paměti, takže nepotřebují databázový server ani
+nezasahují do vývojové databáze.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Nasazení
+
+Repozitář obsahuje skript `deploy.sh` pro nasazení na Linuxový server:
+
+```bash
+./deploy.sh
+```
+
+Skript postupně:
+
+1. nainstaluje produkční PHP závislosti (`composer install --no-dev`),
+2. nainstaluje npm balíčky a sestaví frontend (`npm ci`, `npm run build`),
+3. vyčistí cache a spustí migrace (`php artisan migrate --force`),
+4. obnoví config, route a view cache,
+5. nastaví práva pro `storage` a `bootstrap/cache`.
+
+Předpoklady: webový server míří do složky `public/`, běží na něm PHP 8.3+
+a složky `storage` a `bootstrap/cache` jsou zapisovatelné. Soubor `.env`
+musí na serveru existovat (necommituje se) a obsahovat vygenerovaný `APP_KEY`.
+
+Pro produkci v `.env` nastavte:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://quido.example.com
+```
+
+Poté můžete spustit `php artisan optimize` pro obnovení cache. `.env` ani
+databázové soubory nikdy necommitujte.
+
+## Odkazy
+
+- [Papouch Quido](https://papouch.com/io-moduly/quido/)
+- [Laravel dokumentace](https://laravel.com/docs)
+- [Vue 3 dokumentace](https://vuejs.org/)
