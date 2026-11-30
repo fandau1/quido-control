@@ -24,7 +24,7 @@ class NamespaceListingTest extends TestCase
 
         $device = Device::query()->forceCreate([
             'name' => 'Main device',
-            'namespace' => 'emko-main',
+            'namespace' => 'demo-main',
             'ip' => '192.168.1.10',
             'type' => 'quido',
         ]);
@@ -41,7 +41,7 @@ class NamespaceListingTest extends TestCase
             ->assertJsonCount(1)
             ->assertJsonFragment([
                 'name' => 'Main device',
-                'namespace' => 'emko-main',
+                'namespace' => 'demo-main',
             ]);
     }
 }

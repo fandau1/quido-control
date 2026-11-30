@@ -89,7 +89,7 @@ class UserAuthenticationMetadataTest extends TestCase
 
         $device = Device::query()->forceCreate([
             'name' => 'Main device',
-            'namespace' => 'emko-main',
+            'namespace' => 'demo-main',
             'ip' => '192.168.1.10',
             'type' => 'quido',
         ]);
